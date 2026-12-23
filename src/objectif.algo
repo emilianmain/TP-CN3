@@ -9,6 +9,11 @@ VARIABLES
 DEBUT_ALGORITHME
   AFFICHER* "Combien de notes sont déjà connues ? (1 à 30)"
   LIRE nb
+  TANT_QUE (nb<1 OU nb>30 OU nb!=floor(nb)) FAIRE
+    DEBUT_TANT_QUE
+    AFFICHER* "Saisir un entier de 1 à 30."
+    LIRE nb
+    FIN_TANT_QUE
   points PREND_LA_VALEUR 0
   poids PREND_LA_VALEUR 0
   POUR i ALLANT_DE 1 A nb
@@ -17,8 +22,18 @@ DEBUT_ALGORITHME
     AFFICHER* i
     AFFICHER* "Note sur 20 (ex. 12.5)"
     LIRE note
+    TANT_QUE (note<0 OU note>20 OU note!=round(100*note)/100) FAIRE
+      DEBUT_TANT_QUE
+      AFFICHER* "Note de 0 à 20, avec deux décimales au plus."
+      LIRE note
+      FIN_TANT_QUE
     AFFICHER* "Coefficient entier (1 à 100)"
     LIRE coef
+    TANT_QUE (coef<1 OU coef>100 OU coef!=floor(coef)) FAIRE
+      DEBUT_TANT_QUE
+      AFFICHER* "Saisir un coefficient entier de 1 à 100."
+      LIRE coef
+      FIN_TANT_QUE
     points PREND_LA_VALEUR points+note*coef
     poids PREND_LA_VALEUR poids+coef
     FIN_POUR
