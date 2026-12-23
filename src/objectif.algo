@@ -1,0 +1,28 @@
+VARIABLES
+  nb EST_DU_TYPE NOMBRE
+  i EST_DU_TYPE NOMBRE
+  note EST_DU_TYPE NOMBRE
+  coef EST_DU_TYPE NOMBRE
+  points EST_DU_TYPE NOMBRE
+  poids EST_DU_TYPE NOMBRE
+  moyenne EST_DU_TYPE NOMBRE
+DEBUT_ALGORITHME
+  AFFICHER* "Combien de notes sont déjà connues ? (1 à 30)"
+  LIRE nb
+  points PREND_LA_VALEUR 0
+  poids PREND_LA_VALEUR 0
+  POUR i ALLANT_DE 1 A nb
+    DEBUT_POUR
+    AFFICHER "Évaluation numéro "
+    AFFICHER* i
+    AFFICHER* "Note sur 20 (ex. 12.5)"
+    LIRE note
+    AFFICHER* "Coefficient entier (1 à 100)"
+    LIRE coef
+    points PREND_LA_VALEUR points+note*coef
+    poids PREND_LA_VALEUR poids+coef
+    FIN_POUR
+  moyenne PREND_LA_VALEUR round(100*points/poids)/100
+  AFFICHER "Moyenne actuelle sur 20 = "
+  AFFICHER* moyenne
+FIN_ALGORITHME
