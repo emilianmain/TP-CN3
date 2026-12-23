@@ -6,6 +6,10 @@ VARIABLES
   points EST_DU_TYPE NOMBRE
   poids EST_DU_TYPE NOMBRE
   moyenne EST_DU_TYPE NOMBRE
+  cible EST_DU_TYPE NOMBRE
+  futur EST_DU_TYPE NOMBRE
+  manque EST_DU_TYPE NOMBRE
+  seuil EST_DU_TYPE NOMBRE
 DEBUT_ALGORITHME
   AFFICHER* "Combien de notes sont déjà connues ? (1 à 30)"
   LIRE nb
@@ -40,4 +44,33 @@ DEBUT_ALGORITHME
   moyenne PREND_LA_VALEUR round(100*points/poids)/100
   AFFICHER "Moyenne actuelle sur 20 = "
   AFFICHER* moyenne
+  AFFICHER* "Quelle moyenne finale vises-tu sur 20 ?"
+  LIRE cible
+  TANT_QUE (cible<0 OU cible>20 OU cible!=round(100*cible)/100) FAIRE
+    DEBUT_TANT_QUE
+    AFFICHER* "Objectif de 0 à 20, avec deux décimales au plus."
+    LIRE cible
+    FIN_TANT_QUE
+  AFFICHER* "Coefficient du dernier contrôle (1 à 100)"
+  LIRE futur
+  TANT_QUE (futur<1 OU futur>100 OU futur!=floor(futur)) FAIRE
+    DEBUT_TANT_QUE
+    AFFICHER* "Saisir un coefficient entier de 1 à 100."
+    LIRE futur
+    FIN_TANT_QUE
+  manque PREND_LA_VALEUR cible*(poids+futur)-points
+  SI (manque<=0) ALORS
+    DEBUT_SI
+    AFFICHER* "Objectif garanti même avec 0 sur 20."
+    FIN_SI
+  SI (manque>20*futur) ALORS
+    DEBUT_SI
+    AFFICHER* "Objectif impossible même avec 20 sur 20."
+    FIN_SI
+  SI (manque>0 ET manque<=20*futur) ALORS
+    DEBUT_SI
+    seuil PREND_LA_VALEUR manque/futur
+    AFFICHER "Seuil théorique sur 20 = "
+    AFFICHER* seuil
+    FIN_SI
 FIN_ALGORITHME
