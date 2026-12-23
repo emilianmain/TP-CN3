@@ -10,6 +10,8 @@ VARIABLES
   futur EST_DU_TYPE NOMBRE
   manque EST_DU_TYPE NOMBRE
   seuil EST_DU_TYPE NOMBRE
+  mini EST_DU_TYPE NOMBRE
+  maxi EST_DU_TYPE NOMBRE
 DEBUT_ALGORITHME
   AFFICHER* "Combien de notes sont déjà connues ? (1 à 30)"
   LIRE nb
@@ -38,10 +40,10 @@ DEBUT_ALGORITHME
       AFFICHER* "Saisir un coefficient entier de 1 à 100."
       LIRE coef
       FIN_TANT_QUE
-    points PREND_LA_VALEUR points+note*coef
+    points PREND_LA_VALEUR points+round(100*note)*coef
     poids PREND_LA_VALEUR poids+coef
     FIN_POUR
-  moyenne PREND_LA_VALEUR round(100*points/poids)/100
+  moyenne PREND_LA_VALEUR round(points/poids)/100
   AFFICHER "Moyenne actuelle sur 20 = "
   AFFICHER* moyenne
   AFFICHER* "Quelle moyenne finale vises-tu sur 20 ?"
@@ -58,19 +60,25 @@ DEBUT_ALGORITHME
     AFFICHER* "Saisir un coefficient entier de 1 à 100."
     LIRE futur
     FIN_TANT_QUE
-  manque PREND_LA_VALEUR cible*(poids+futur)-points
+  mini PREND_LA_VALEUR round(points/(poids+futur))/100
+  maxi PREND_LA_VALEUR round((points+2000*futur)/(poids+futur))/100
+  AFFICHER "Moyenne finale avec 0 sur 20 = "
+  AFFICHER* mini
+  AFFICHER "Moyenne finale avec 20 sur 20 = "
+  AFFICHER* maxi
+  manque PREND_LA_VALEUR round(100*cible)*(poids+futur)-points
   SI (manque<=0) ALORS
     DEBUT_SI
     AFFICHER* "Objectif garanti même avec 0 sur 20."
     FIN_SI
-  SI (manque>20*futur) ALORS
+  SI (manque>2000*futur) ALORS
     DEBUT_SI
     AFFICHER* "Objectif impossible même avec 20 sur 20."
     FIN_SI
-  SI (manque>0 ET manque<=20*futur) ALORS
+  SI (manque>0 ET manque<=2000*futur) ALORS
     DEBUT_SI
-    seuil PREND_LA_VALEUR manque/futur
-    AFFICHER "Seuil théorique sur 20 = "
+    seuil PREND_LA_VALEUR floor((manque+futur-1)/futur)/100
+    AFFICHER "Note minimale sur 20 = "
     AFFICHER* seuil
     FIN_SI
 FIN_ALGORITHME
