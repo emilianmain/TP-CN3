@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Quelle note viser ? • Simulateur de moyenne</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f3a;--sea:#006b62;--line:#cfdcd7;--mint:#c0f1cd;--fog:#f3f6f2}
+body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100% - 36px,1040px);margin:0 auto 34px}
+header,footer,.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:27px 0 34px;font-weight:650;font-size:14px}
+mark{background:var(--mint);padding:5px 10px;border-radius:6px;color:var(--ink)}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.055em;line-height:1.04}
+h2{font-size:20px;letter-spacing:-.02em}
+.sub{color:#4a6364;margin:12px 0 26px}
+.grid{display:grid;grid-template-columns:1fr 1.08fr;align-items:start;gap:20px}
+section{padding:26px;background:white;border-radius:19px;border:1px solid var(--line);min-width:0}
+label,.labels,small,footer{font-size:14px}
+.labels,.row{display:grid;grid-template-columns:31px minmax(0,1.35fr) minmax(0,1fr) 32px;gap:8px;align-items:center}
+.labels{margin:21px 0 6px;color:#405858}
+.row{margin:0 0 9px}.row span{color:#627c7a;text-align:center}
+input,button{font:inherit;color:inherit}
+input[type=text]{min-width:0;width:100%;border:1px solid #b1c6c1;padding:9px 10px;border-radius:8px;font-size:17px}
+input.invalid{border-color:#b23030;background:#fff2ef}
+button{border:none;background:none;cursor:pointer;padding:7px 0;color:var(--sea);font-weight:650;font-size:14px}
+:focus-visible{outline:3px solid #1589cf;outline-offset:3px}
+button:disabled{opacity:.32;cursor:default}
+.remove{font-size:21px;line-height:1}.remove:hover{color:#b23030}
+#example{font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.next{border-top:1px solid var(--line);padding-top:18px;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.next input{margin-top:5px}
+#alerte{color:#9e2929;font-size:14px;margin-top:14px}
+#alerte:empty{margin:0}
+.dark{color:white;background:var(--ink);border-color:var(--ink)}
+.cap{color:#bbd7d0;font-size:13px;text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+#score{font-weight:700;color:var(--mint);font-size:clamp(38px,5vw,58px);letter-spacing:-.04em;line-height:1.18;margin:9px 0}
+#raison{min-height:44px;font-size:15px;color:#e3efec}
+.bornes{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin:19px 0 21px;padding:17px 0;border-block:1px solid #42606a}
+.bornes small{color:#c6ddd9;display:block;font-size:13px}.bornes b{font-size:22px;display:block;margin-top:3px}
+input[type=range]{accent-color:var(--mint);width:100%;margin:16px 0 9px;cursor:pointer}
+#projection{font-size:15px;color:var(--mint);font-weight:600}output{color:var(--mint);font-weight:700}
+details{margin-top:16px;background:#fff;border:1px solid var(--line);padding:15px 20px;border-radius:12px}
+summary{cursor:pointer;font-weight:600}
+details p{font-size:15px;margin-top:10px}
+footer{color:#546967;margin-top:18px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}section{padding:20px}footer{flex-wrap:wrap}header{margin:16px 0 26px}header,.labels,label{font-size:13px}}
+@media(max-width:405px){.between{flex-wrap:wrap;gap:4px}small{font-size:12px}section{padding:15px}.labels,.row{grid-template-columns:18px minmax(0,1.3fr) minmax(0,1fr) 20px}.bornes b{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>EPF &nbsp; / &nbsp; NUMÉRIQUE 3</span><mark>Calcul hors ligne</mark></header>
+<h1>Quelle note viser ?</h1>
+<p class="sub">Il te reste un contrôle. Entre tes notes sur 20 et leurs coefficients pour trouver le minimum à obtenir.</p>
+<div class="grid">
+<section>
+  <div class="between"><h2>Notes obtenues</h2><button id="example">Recharger l’exemple</button></div>
+  <div class="labels"><span></span><span>Note sur 20</span><span>Coefficient</span><span></span></div>
+  <div id="notes"></div>
+  <button id="add">+ Ajouter une note</button>
+  <div class="next">
+    <label>Moyenne visée<input type="text" inputmode="decimal" id="cible" value="14"></label>
+    <label>Coeff. restant<input type="text" inputmode="numeric" id="futur" value="2"></label>
+  </div>
+  <p id="alerte" role="alert"></p>
+</section>
+<section class="dark" aria-label="Résultats">
+  <div aria-live="polite">
+    <div class="cap" id="etat">Note minimale</div>
+    <p id="score">—</p>
+    <p id="raison"></p>
+  </div>
+  <div class="bornes">
+    <div><small>Actuellement</small><b id="moy">—</b></div>
+    <div><small>Avec 0/20</small><b id="mini">—</b></div>
+    <div><small>Avec 20/20</small><b id="maxi">—</b></div>
+  </div>
+  <div class="between"><label for="essai">Simuler la dernière note</label><output id="valeur" for="essai"></output></div>
+  <input id="essai" type="range" min="0" max="2000" step="1" value="1550" aria-label="Dernière note simulée">
+  <p id="projection" aria-live="polite"></p>
+</section>
+</div>
+<details><summary>Comment vérifier le résultat ?</summary>
+<p>La moyenne est le total des notes multipliées par leurs coefficients, divisé par la somme des coefficients. Pour l’exemple, (12 × 2 + 15 × 1) / 3 donne 13. Pour obtenir 14 avec un dernier coefficient de 2, il faut (14 × 5 − 39) / 2, soit 15,50.</p>
+<p>On compare les points avant d’arrondir. Les moyennes affichées sont arrondies au centième le plus proche. La note à viser est arrondie au centième supérieur. Déplace le curseur avec les flèches du clavier pour tester un centième de moins.</p>
+<p>Le calcul porte sur 1 à 30 notes et des coefficients entiers de 1 à 100. Il ne tient compte ni des règles de jury ni des éventuelles notes éliminatoires.</p>
+</details>
+<footer><span>Emilian Main &nbsp; · &nbsp; 2A</span><span>Aucune note enregistrée ni transmise.</span></footer>
+</main>
+<script>
+"use strict";
+const champ = id => document.getElementById(id);
+const nombreFR = x => x.toFixed(2).replace(".", ",");
+
+// Tous les points sont comptés en centièmes. Le seuil ne dépend ainsi
+// jamais de la moyenne arrondie qui est présentée à l'écran.
+function calculer(notes, cible, futur) {
+  let points = 0, poids = 0;
+  for (const [note, coef] of notes) {
+    points += Math.round(note * 100) * coef;
+    poids += coef;
+  }
+  const total = poids + futur;
+  const manque = Math.round(cible * 100) * total - points;
+  return {
+    moyenne: Math.round(points / poids) / 100,
+    mini: Math.round(points / total) / 100,
+    maxi: Math.round((points + 2000 * futur) / total) / 100,
+    seuil: manque <= 0 ? 0 : manque > 2000 * futur ? null : Math.ceil(manque / futur) / 100,
+    points, manque, total
+  };
+}
+
+function ajouter(note="", coef="1") {
+  const ligne = document.createElement("div");
+  ligne.className = "row";
+  ligne.innerHTML = '<span></span><input type="text" inputmode="decimal"><input type="text" inputmode="numeric"><button class="remove" title="Supprimer">×</button>';
+  ligne.children[1].value = note;
+  ligne.children[2].value = coef;
+  ligne.lastElementChild.onclick = () => { ligne.remove(); actualiser(); };
+  champ("notes").append(ligne);
+  return ligne.children[1];
+}
+function lire(input, estNote) {
+  const texte = input.value.trim().replace(",", ".");
+  const x = Number(texte);
+  const ok = estNote ? /^\d+(?:\.\d{1,2})?$/.test(texte) && x<=20
+                     : /^\d+$/.test(texte) && x>=1 && x<=100;
+  input.classList.toggle("invalid", !ok);
+  input.setAttribute("aria-invalid", String(!ok));
+  return ok ? x : NaN;
+}
+function actualiser() {
+  const lignes = Array.from(champ("notes").children);
+  champ("add").disabled = lignes.length >= 30;
+  const notes = lignes.map((ligne,i) => {
+    const [numero, note, coef, retirer] = ligne.children;
+    numero.textContent = i+1;
+    note.setAttribute("aria-label", "Note "+(i+1));
+    coef.setAttribute("aria-label", "Coefficient "+(i+1));
+    retirer.setAttribute("aria-label", "Supprimer la note "+(i+1));
+    retirer.disabled = lignes.length===1;
+    return [lire(note,true), lire(coef,false)];
+  });
+  const cible = lire(champ("cible"),true), futur = lire(champ("futur"),false);
+  const erreurNote = isNaN(cible) || notes.some(pair=>isNaN(pair[0]));
+  const erreurCoef = isNaN(futur) || notes.some(pair=>isNaN(pair[1]));
+  champ("alerte").textContent = erreurNote ? "Notes et objectif de 0 à 20, avec deux décimales au plus." :
+                              erreurCoef ? "Chaque coefficient doit être un entier de 1 à 100." : "";
+  champ("essai").disabled = erreurNote || erreurCoef;
+  if (erreurNote || erreurCoef) {
+    champ("etat").textContent = "Saisie à compléter";
+    for(const id of ["score","moy","mini","maxi"]) champ(id).textContent="—";
+    for(const id of ["raison","projection","valeur"]) champ(id).textContent="";
+    return;
+  }
+  const r = calculer(notes, cible, futur);
+  champ("moy").textContent = nombreFR(r.moyenne);
+  champ("mini").textContent = nombreFR(r.mini);
+  champ("maxi").textContent = nombreFR(r.maxi);
+  champ("etat").textContent = r.seuil===null ? "Objectif impossible" : r.seuil===0 ? "Objectif garanti" : "Note minimale";
+  champ("score").textContent = r.seuil===null ? "Hors de portée" : nombreFR(r.seuil)+" / 20";
+  champ("raison").textContent = r.seuil===null ? "Même un 20/20 ne suffit pas pour atteindre la cible." :
+    r.seuil===0 ? "Même un zéro laisse la moyenne au niveau visé ou au-dessus." :
+    "Pour atteindre "+nombreFR(cible)+" de moyenne avec un dernier coefficient de "+futur+".";
+  const essai = champ("essai");
+  essai.value = r.seuil===null ? 2000 : Math.round(r.seuil*100);
+  function projeter() {
+    const cent = Number(essai.value);
+    const finale = Math.round((r.points + cent * futur) / r.total) / 100;
+    const atteint = (cent * futur >= r.manque);
+    champ("valeur").textContent = nombreFR(cent/100)+" / 20";
+    essai.setAttribute("aria-valuetext", champ("valeur").textContent);
+    champ("projection").textContent = "Moyenne finale ≈ "+nombreFR(finale)+"  ·  "+
+      (atteint ? "Objectif atteint" : "Sous la cible avant arrondi");
+  }
+  essai.oninput = projeter;
+  projeter();
+}
+function exemple() {
+  champ("notes").replaceChildren();
+  ajouter("12","2"); ajouter("15","1");
+  champ("cible").value = "14"; champ("futur").value = "2";
+  actualiser();
+}
+champ("example").onclick = exemple;
+champ("add").onclick = () => {const prochain=ajouter(); actualiser(); prochain.focus();};
+for(const id of ["notes","cible","futur"]) champ(id).addEventListener("input",actualiser);
+exemple();
+</script>
+</body>
+</html>
